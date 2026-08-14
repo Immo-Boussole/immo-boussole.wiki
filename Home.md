@@ -1,6 +1,18 @@
-# 🧭 Bienvenue sur le Wiki Immo-Boussole / Welcome to the Immo-Boussole Wiki
+# 🧭 Welcome to the Immo-Boussole Wiki / Bienvenue sur le Wiki Immo-Boussole
 
-Ce wiki regroupe l'ensemble des guides d'installation, de configuration et d'administration technique pour le projet **Immo-Boussole**.
+This wiki centralizes all installation, configuration, and technical administration guides for the **Immo-Boussole** project.
+
+---
+
+## 🇬🇧 English Documentation (Primary)
+
+| Topic | Description | Link |
+|---|---|---|
+| **Installation & Deployment** | Complete setup with Docker Compose, Portainer, and Cloudflare Tunnel | [Read guide](Installation-Docker-EN) |
+| **Proxy Management** | Configuring the proxy pool (Bright Data, Webshare, etc.) for anti-bot scraping | [Read guide](Proxy-Setup-EN) |
+| **MCP Server** | Setting up and connecting the Model Context Protocol server for LLMs/AI | [Read guide](MCP-Setup-EN) |
+| **Backup & Restore** | Backup and restore procedures for SQLite databases | [Read guide](Backup-Restore-EN) |
+| **Google OAuth Integration** | Setting up Google Calendar and Google Contacts synchronization | [Read guide](Google-OAuth-Setup-EN) |
 
 ---
 
@@ -16,16 +28,4 @@ Ce wiki regroupe l'ensemble des guides d'installation, de configuration et d'adm
 
 ---
 
-## 🇬🇧 English Documentation
-
-| Topic | Description | Link |
-|---|---|---|
-| **Installation & Deployment** | Complete setup with Docker Compose, Portainer, and Cloudflare Tunnel | [Read guide](Installation-Docker-EN) |
-| **Proxy Management** | Configuring the proxy pool (Bright Data, Webshare, etc.) for anti-bot scraping | [Read guide](Proxy-Setup-EN) |
-| **MCP Server** | Setting up and connecting the Model Context Protocol server for LLMs/AI | [Read guide](MCP-Setup-EN) |
-| **Backup & Restore** | Backup and restore procedures for SQLite databases | [Read guide](Backup-Restore-EN) |
-| **Google OAuth Integration** | Setting up Google Calendar and Google Contacts synchronization | [Read guide](Google-OAuth-Setup-EN) |
-
----
-
-> 💡 **Code Source & Dépôt principal :** [https://github.com/Immo-Boussole/immo-boussole](https://github.com/Immo-Boussole/immo-boussole)
+> 💡 **Source Code & Main Repository:** [https://github.com/Immo-Boussole/immo-boussole](https://github.com/Immo-Boussole/immo-boussole)
