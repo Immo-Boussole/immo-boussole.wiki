@@ -1,6 +1,6 @@
-# 🏠 Guide: Deploying a Home Residential Proxy (Synology NAS / Docker + Cloudflared)
+# 🏠 Guide: Deploying a Home Residential Proxy (Docker + Cloudflare Tunnel)
 
-This guide explains how to deploy a secure residential proxy at home (on a **Synology NAS**, Raspberry Pi, or home server) and expose it encrypted through a **Cloudflare Tunnel**, bypassing strict anti-bot detection (DataDome on LeBonCoin, etc.) commonly triggered on cloud VPS providers (OVH, Hetzner, AWS...).
+This guide explains how to deploy a secure residential proxy at home (on any local machine, home server, Raspberry Pi, NAS, etc.) and expose it encrypted through a **Cloudflare Tunnel**, bypassing strict anti-bot detection (DataDome on LeBonCoin, etc.) commonly triggered in datacenter / cloud VPS environments.
 
 ---
 
@@ -12,13 +12,13 @@ Cloudflare blocks traditional HTTPS proxy requests (`CONNECT`) on standard web t
 
 ```mermaid
 graph LR
-    subgraph Cloud VPS (Immo-Boussole)
+    subgraph Remote Server / VPS (Immo-Boussole)
         App[Browserless / Playwright] -->|Local HTTP Proxy| GostClient[gost-client :1080]
     end
     subgraph Cloudflare
         GostClient -->|Encrypted WSS Tunnel| CF[Cloudflare Tunnel]
     end
-    subgraph Home Network (Synology NAS)
+    subgraph Home Network (Docker Host)
         CF -->|Local WebSocket| GostServer[gost-server :8080]
         GostServer -->|Residential Scraping| LBC[LeBonCoin / Internet]
     end
@@ -30,7 +30,7 @@ graph LR
 
 1. Open your [Cloudflare Zero Trust](https://one.dash.cloudflare.com/) dashboard.
 2. Go to **Networks** > **Tunnels** > **Add a tunnel**.
-3. Select **Cloudflared** and name your tunnel (e.g., `immo-proxy-home`).
+3. Select **Cloudflared** and name your tunnel (e.g., `immo-boussole-proxy-tunnel`).
 4. Copy your **Tunnel Token**.
 5. Under **Public Hostnames**, add a route:
    * **Subdomain:** `proxy` (or your preferred subdomain, e.g., `proxy.your-domain.com`)
@@ -42,7 +42,7 @@ graph LR
 
 ## 📦 Step 2: Deploy at Home (Single `docker-compose.yml`)
 
-On your **Synology NAS** (via *Container Manager* > *Project* > *Create*), or on any local Docker host, create a folder named `immo-proxy` containing this `docker-compose.yml`:
+On your local machine or home server (Linux, Raspberry Pi, NAS, mini-PC, etc. running Docker), create a folder named `immo-boussole-proxy` containing this `docker-compose.yml`:
 
 ```yaml
 version: "3.8"
@@ -52,16 +52,16 @@ services:
   # ── Gost Proxy Server (WebSocket Encapsulation + Auth) ──────────────────────
   gost-server:
     image: gogost/gost:latest
-    container_name: immo-gost-server
+    container_name: immo-boussole-gost-server
     restart: always
-    command: ["-L", "http+ws://admin:my_secure_password@:8080"]
+    command: ["-L", "http+ws://${PROXY_USER}:${PROXY_PASSWORD}@:8080"]
     networks:
       - proxy-net
 
   # ── Cloudflared Tunnel (Secure ingress without open ports) ──────────────────
   cloudflared:
     image: cloudflare/cloudflared:latest
-    container_name: immo-proxy-tunnel
+    container_name: immo-boussole-proxy-tunnel
     restart: always
     command: ["tunnel", "--no-autoupdate", "run", "--token", "${TUNNEL_TOKEN}"]
     networks:
@@ -71,17 +71,18 @@ services:
 
 networks:
   proxy-net:
-    name: immo-proxy-net
+    name: immo-boussole-proxy-net
 ```
 
-Create a `.env` file alongside `docker-compose.yml`:
+Create a `.env` file in the `immo-boussole-proxy` folder alongside `docker-compose.yml`:
 ```bash
 # Cloudflare Tunnel Token from Step 1
 TUNNEL_TOKEN=eyJhIjoi...your_cloudflare_token...
-```
 
-> [!TIP]
-> Remember to replace `admin:my_secure_password` in the Gost command with your own credentials.
+# Gost Proxy Credentials
+PROXY_USER=admin
+PROXY_PASSWORD=my_secure_password
+```
 
 Start the project:
 ```bash
@@ -90,20 +91,25 @@ docker compose up -d
 
 ---
 
-## ⚙️ Step 3: Immo-Boussole Configuration (VPS)
+## ⚙️ Step 3: Immo-Boussole Configuration (Server / VPS)
 
-### 1. Configure Tunnel URL on VPS
+### 1. Configure Tunnel URL on Server
 
-In Immo-Boussole's `.env` file on your VPS (`/opt/immo-boussole/dev/.env` or `/opt/immo-boussole/prod/.env`):
+In Immo-Boussole's `.env` file on your server (`/opt/immo-boussole/dev/.env` or `/opt/immo-boussole/prod/.env`):
 
 ```bash
+# Residential proxy configuration
+PROXY_USER=admin
+PROXY_PASSWORD=my_secure_password
+PROXY_DOMAIN=proxy.your-domain.com
+
 # WebSocket connection to your Cloudflare tunnel subdomain
-GOST_UPSTREAM_URL="wss://admin:my_secure_password@proxy.your-domain.com"
+GOST_UPSTREAM_URL="wss://${PROXY_USER}:${PROXY_PASSWORD}@${PROXY_DOMAIN}"
 ```
 
 Restart your containers:
 ```bash
-sudo docker compose up -d
+docker compose up -d
 ```
 
 ### 2. Configure Proxy Chain in the Immo-Boussole Web UI
@@ -112,7 +118,7 @@ sudo docker compose up -d
 2. Go to **Maintenance & Système** > **Routage & Chaînes de Proxys**.
 3. Select **LeBonCoin** (or **Default**).
 4. Set up the chain:
-   * Step 1: `direct` *(always attempts VPS first)*
+   * Step 1: `direct` *(always attempts server first)*
    * Step 2: `http://gost-client:1080` *(relays to your home proxy)*
 5. Click **Enregistrer les chaînes de proxy**.
 
@@ -120,6 +126,6 @@ sudo docker compose up -d
 
 ## 🛡️ Dynamic Routing Behavior
 
-* **Step 1 (Direct)**: Immo-Boussole always tries scraping directly from the VPS first.
+* **Step 1 (Direct)**: Immo-Boussole always tries scraping directly from the server first.
 * **Step 2 (Auto Fallback)**: If a DataDome block (status 403 / captcha) is encountered, Immo-Boussole automatically falls back to your home proxy.
 * **Step 3 (Persistent Route Promotion)**: If the direct route fails 3 consecutive times, your home proxy is promoted as the new default starting route for subsequent scraper jobs.

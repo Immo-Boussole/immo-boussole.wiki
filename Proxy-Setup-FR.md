@@ -1,6 +1,6 @@
-# 🏠 Guide : Déploiement d'un Proxy Résidentiel à Domicile (Synology NAS / Docker + Cloudflared)
+# 🏠 Guide : Déploiement d'un Proxy Résidentiel à Domicile (Docker + Cloudflare Tunnel)
 
-Ce guide détaille comment créer un proxy résidentiel sécurisé chez vous (sur un **NAS Synology**, un Raspberry Pi ou un serveur domestique) et l'exposer de manière chiffrée via un **Cloudflare Tunnel**, afin de contourner les blocages anti-bots stricts (DataDome sur LeBonCoin, etc.) subis par les serveurs VPS (OVH, Hetzner, AWS...).
+Ce guide détaille comment créer un proxy résidentiel sécurisé chez vous (sur une machine locale, un serveur domestique, un Raspberry Pi, un NAS, etc.) et l'exposer de manière chiffrée via un **Cloudflare Tunnel**, afin de contourner les blocages anti-bots stricts (DataDome sur LeBonCoin, etc.) subis par les serveurs distants ou VPS (datacenter, cloud...).
 
 ---
 
@@ -12,13 +12,13 @@ Cloudflare bloque les requêtes proxy HTTPS classiques (`CONNECT`) sur les tunne
 
 ```mermaid
 graph LR
-    subgraph VPS OVH (Immo-Boussole)
+    subgraph Serveur distant (Immo-Boussole)
         App[Browserless / Playwright] -->|Proxy HTTP local| GostClient[gost-client :1080]
     end
     subgraph Cloudflare
         GostClient -->|Tunnel WSS chiffré| CF[Cloudflare Tunnel]
     end
-    subgraph Domicile (Synology NAS)
+    subgraph Domicile (Hôte Docker)
         CF -->|WebSocket local| GostServer[gost-server :8080]
         GostServer -->|Scraping résidentiel| LBC[LeBonCoin / Internet]
     end
@@ -30,7 +30,7 @@ graph LR
 
 1. Rendez-vous sur votre tableau de bord [Cloudflare Zero Trust](https://one.dash.cloudflare.com/).
 2. Allez dans **Networks** > **Tunnels** > **Add a tunnel**.
-3. Choisissez **Cloudflared** et donnez un nom à votre tunnel (ex: `immo-proxy-home`).
+3. Choisissez **Cloudflared** et donnez un nom à votre tunnel (ex: `immo-boussole-proxy-tunnel`).
 4. Récupérez le **Token du Tunnel** (la longue chaîne de caractères fournie lors de l'étape de configuration).
 5. Dans l'onglet **Public Hostnames**, ajoutez une route :
    * **Subdomain :** `proxy` (ou le sous-domaine de votre choix, ex: `proxy.mon-domaine.fr`)
@@ -42,7 +42,7 @@ graph LR
 
 ## 📦 Étape 2 : Déployer le Proxy à Domicile (Un seul `docker-compose.yml`)
 
-Sur votre **NAS Synology** (via *Container Manager* > *Projets* > *Créer*), ou sur tout serveur Linux local, créez un dossier `immo-proxy` avec ce fichier `docker-compose.yml` :
+Sur votre machine locale ou serveur à domicile (Linux, Raspberry Pi, NAS, mini-PC, etc. supportant Docker), créez un dossier `immo-boussole-proxy` avec ce fichier `docker-compose.yml` :
 
 ```yaml
 version: "3.8"
@@ -52,16 +52,16 @@ services:
   # ── Serveur Proxy Gost (Encapsulation WebSocket avec Auth) ──────────────────
   gost-server:
     image: gogost/gost:latest
-    container_name: immo-gost-server
+    container_name: immo-boussole-gost-server
     restart: always
-    command: ["-L", "http+ws://admin:mon_mot_de_passe_secret@:8080"]
+    command: ["-L", "http+ws://${PROXY_USER}:${PROXY_PASSWORD}@:8080"]
     networks:
       - proxy-net
 
   # ── Tunnel Cloudflared (Exposition sécurisée sans ouvrir de ports) ──────────
   cloudflared:
     image: cloudflare/cloudflared:latest
-    container_name: immo-proxy-tunnel
+    container_name: immo-boussole-proxy-tunnel
     restart: always
     command: ["tunnel", "--no-autoupdate", "run", "--token", "${TUNNEL_TOKEN}"]
     networks:
@@ -71,17 +71,18 @@ services:
 
 networks:
   proxy-net:
-    name: immo-proxy-net
+    name: immo-boussole-proxy-net
 ```
 
-Créez le fichier `.env` à côté du `docker-compose.yml` :
+Créez le fichier `.env` dans le dossier `immo-boussole-proxy` à côté du `docker-compose.yml` :
 ```bash
 # Token Cloudflare Tunnel récupéré à l'étape 1
 TUNNEL_TOKEN=eyJhIjoi...votre_token_cloudflare...
-```
 
-> [!TIP]
-> Pensez à remplacer `admin:mon_mot_de_passe_secret` dans la commande Gost par vos propres identifiants.
+# Identifiants de connexion au proxy Gost
+PROXY_USER=admin
+PROXY_PASSWORD=mon_mot_de_passe_secret
+```
 
 Lancez le projet :
 ```bash
@@ -90,20 +91,25 @@ docker compose up -d
 
 ---
 
-## ⚙️ Étape 3 : Configuration côté Immo-Boussole (VPS)
+## ⚙️ Étape 3 : Configuration côté Immo-Boussole (Serveur / VPS)
 
-### 1. Renseigner l'URL du tunnel sur le VPS
+### 1. Renseigner l'URL du tunnel sur le serveur
 
-Dans le fichier `.env` d'Immo-Boussole sur votre VPS (`/opt/immo-boussole/dev/.env` ou `/opt/immo-boussole/prod/.env`) :
+Dans le fichier `.env` d'Immo-Boussole sur votre serveur (`/opt/immo-boussole/dev/.env` ou `/opt/immo-boussole/prod/.env`) :
 
 ```bash
+# Configuration du proxy résidentiel
+PROXY_USER=admin
+PROXY_PASSWORD=mon_mot_de_passe_secret
+PROXY_DOMAIN=proxy.mon-domaine.fr
+
 # Connexion WebSocket vers votre sous-domaine Cloudflare
-GOST_UPSTREAM_URL="wss://admin:mon_mot_de_passe_secret@proxy.mon-domaine.fr"
+GOST_UPSTREAM_URL="wss://${PROXY_USER}:${PROXY_PASSWORD}@${PROXY_DOMAIN}"
 ```
 
 Redémarrez les conteneurs :
 ```bash
-sudo docker compose up -d
+docker compose up -d
 ```
 
 ### 2. Configurer la chaîne dans l'interface Immo-Boussole
@@ -112,7 +118,7 @@ sudo docker compose up -d
 2. Allez dans **Maintenance & Système** > section **Routage & Chaînes de Proxys**.
 3. Sélectionnez **LeBonCoin** (ou **Par défaut**).
 4. Définissez la chaîne :
-   * Étape 1 : `direct` *(essaie toujours le VPS en premier)*
+   * Étape 1 : `direct` *(essaie toujours le serveur en premier)*
    * Étape 2 : `http://gost-client:1080` *(relais vers votre proxy à domicile)*
 5. Cliquez sur **Enregistrer les chaînes de proxy**.
 
@@ -120,6 +126,6 @@ sudo docker compose up -d
 
 ## 🛡️ Fonctionnement du Routage Dynamique
 
-* **Étape 1 (Direct)** : Immo-Boussole tente d'abord de scraper directement depuis le VPS.
+* **Étape 1 (Direct)** : Immo-Boussole tente d'abord de scraper directement depuis le serveur.
 * **Étape 2 (Bascule automatique)** : Si un blocage DataDome (statut 403 / captcha) est détecté, Immo-Boussole bascule immédiatement sur votre proxy à domicile sans interrompre la tâche.
 * **Étape 3 (Bascule persistante)** : Si la route directe échoue 3 fois de suite, le proxy à domicile est promu comme route par défaut pour les lancements suivants afin de préserver les performances.
