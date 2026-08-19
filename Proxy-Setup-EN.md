@@ -12,15 +12,15 @@ Cloudflare blocks traditional HTTPS proxy requests (`CONNECT`) on standard web t
 
 ```mermaid
 graph LR
-    subgraph Remote Server / VPS (Immo-Boussole)
-        App[Browserless / Playwright] -->|Local HTTP Proxy| GostClient[gost-client :1080]
+    subgraph s1 ["Remote Server / VPS (Immo-Boussole)"]
+        App["Browserless / Playwright"] -->|Local HTTP Proxy| GostClient["gost-client :1080"]
     end
-    subgraph Cloudflare
-        GostClient -->|Encrypted WSS Tunnel| CF[Cloudflare Tunnel]
+    subgraph s2 ["Cloudflare"]
+        GostClient -->|Encrypted WSS Tunnel| CF["Cloudflare Tunnel"]
     end
-    subgraph Home Network (Docker Host)
-        CF -->|Local WebSocket| GostServer[gost-server :8080]
-        GostServer -->|Residential Scraping| LBC[LeBonCoin / Internet]
+    subgraph s3 ["Home Network (Docker Host)"]
+        CF -->|Local WebSocket| GostServer["gost-server :8080"]
+        GostServer -->|Residential Scraping| LBC["LeBonCoin / Internet"]
     end
 ```
 

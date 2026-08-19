@@ -12,15 +12,15 @@ Cloudflare bloque les requêtes proxy HTTPS classiques (`CONNECT`) sur les tunne
 
 ```mermaid
 graph LR
-    subgraph Serveur distant (Immo-Boussole)
-        App[Browserless / Playwright] -->|Proxy HTTP local| GostClient[gost-client :1080]
+    subgraph s1 ["Serveur distant (Immo-Boussole)"]
+        App["Browserless / Playwright"] -->|Proxy HTTP local| GostClient["gost-client :1080"]
     end
-    subgraph Cloudflare
-        GostClient -->|Tunnel WSS chiffré| CF[Cloudflare Tunnel]
+    subgraph s2 ["Cloudflare"]
+        GostClient -->|Tunnel WSS chiffré| CF["Cloudflare Tunnel"]
     end
-    subgraph Domicile (Hôte Docker)
-        CF -->|WebSocket local| GostServer[gost-server :8080]
-        GostServer -->|Scraping résidentiel| LBC[LeBonCoin / Internet]
+    subgraph s3 ["Domicile (Hôte Docker)"]
+        CF -->|WebSocket local| GostServer["gost-server :8080"]
+        GostServer -->|Scraping résidentiel| LBC["LeBonCoin / Internet"]
     end
 ```
 
