@@ -62,6 +62,8 @@ flowchart TD
   - **Filtres Rapides d'État** : Filtres en un clic par statut (Nouveau, Actif, À voir, À visiter, Archivé, Liste noire).
   - **Suivi des Baisses de Prix** : Indicateurs visuels des évolutions et baisses de prix constatées.
 
+![Tableau de Bord](images/views/dashboard.png)
+
 ### 1.2. Tableau des Annonces (`/listings/table`)
 - **Route** : `/listings/table`
 - **Rôle** : Grille tabulaire haute densité pour le filtrage multicritère, le tri et la gestion par lots.
@@ -70,6 +72,8 @@ flowchart TD
   - **Colonnes Personnalisables** : Affichage au choix des colonnes clés (prix/m², taxe foncière, charges, date d'ajout, score d'évaluation).
   - **Actions Groupées** : Sélection multiple pour marquer « À visiter », archiver, supprimer ou rescraper des annonces en lot.
   - **Changement de Statut Direct** : Modification rapide du statut sans devoir ouvrir la fiche détaillée.
+
+![Tableau des Annonces](images/views/listings_table.png)
 
 ### 1.3. Fiche Détaillée du Bien (`/listing/{id}`)
 - **Route** : `/listing/{id}`
@@ -84,6 +88,8 @@ flowchart TD
   - **Widget Géorisques Intégré** : Synthèse automatique des risques naturels et technologiques (inondation, séisme, retrait-gonflement des argiles, radon).
   - **Planification de Visite Directe** : Prise de rendez-vous de visite liée au gestionnaire d'agenda.
 
+![Fiche Détaillée du Bien](images/views/listing_detail.png)
+
 ### 1.4. À Voir (`/a-voir`)
 - **Route** : `/a-voir`
 - **Rôle** : Boîte de réception dédiée aux nouvelles annonces importées en attente d'une première qualification.
@@ -91,12 +97,16 @@ flowchart TD
   - Isole les annonces non traitées pour un tri rapide.
   - Boutons d'action rapide pour basculer vers « À visiter », archiver ou évaluer.
 
+![Vue À Voir](images/views/to_review.png)
+
 ### 1.5. À Visiter (`/a-visiter`)
 - **Route** : `/a-visiter`
 - **Rôle** : Sélection ciblée des biens retenus pour des visites physiques sur place.
 - **Fonctionnalités clés** :
   - Liste de présélection des biens prioritaires nécessitant une prise de contact téléphonique ou un rendez-vous.
   - Accès direct à la planification des dates et heures.
+
+![Vue À Visiter](images/views/to_visit.png)
 
 ---
 
@@ -111,6 +121,8 @@ flowchart TD
   - **Historique des Annonces Associées** : Affichage automatique de l'ensemble des biens du catalogue gérés par ce contact.
   - **Synchronisation Google Contacts** : Synchronisation bidirectionnelle avec votre compte Google.
 
+![Gestionnaire de Contacts](images/views/contacts.png)
+
 ### 2.2. Gestionnaire de Visites (`/visites`)
 - **Route** : `/visites`
 - **Rôle** : Planificateur de visites et suivi des comptes-rendus après visite.
@@ -119,6 +131,8 @@ flowchart TD
   - **Vue Calendrier & Agenda** : Vue chronologique des visites à venir avec vignette du bien, adresse et contact de l'agent.
   - **Comptes-Rendus Post-Visite** : Formulaires de débriefing (points forts/faibles sur place, offres de prix émises, photos de visite).
   - **Synchronisation Google Calendar** : Export automatique dans Google Calendar avec adresse géolocalisée et rappels.
+
+![Gestionnaire de Visites](images/views/visits.png)
 
 ---
 
@@ -133,12 +147,16 @@ flowchart TD
   - **Affichage des Zones** : Superposition des périmètres de recherche cibles et zones interdites.
   - **Calque de Points d'Intérêt** : Affichage des gares, écoles et commodités environnantes.
 
+![Carte Interactive](images/views/interactive_map.png)
+
 ### 3.2. Gestion des Zones (`/zones`)
 - **Route** : `/zones`
 - **Rôle** : Éditeur cartographique de périmètres géographiques personnalisés.
 - **Fonctionnalités clés** :
   - **Zones Recherchées (Favorites)** : Tracé de polygones ou cercles de recherche prioritaires.
   - **Zones Interdites (Liste Noire)** : Définition de périmètres d'exclusion (voies bruyantes, zones inondables, secteurs non souhaités). Les annonces situées dans ces périmètres sont automatiquement marquées ou exclues.
+
+![Gestion des Zones](images/views/zones.png)
 
 ### 3.3. Distance & Temps de Trajet (`/distance-temps`)
 - **Route** : `/distance-temps`
@@ -148,12 +166,16 @@ flowchart TD
   - **Calcul Multimodal** : Estimation des durées en voiture, à vélo et en transports en commun pour chaque bien.
   - **Seuils d'Alerte** : Signalement visuel des biens dépassant vos limites de trajet acceptables.
 
+![Distance & Temps de Trajet](images/views/commute_times.png)
+
 ### 3.4. Points d'Intérêt & Commodités (`/points-interet`)
 - **Route** : `/points-interet`
 - **Rôle** : Scanner de proximité évaluant l'accès aux commodités du quartier.
 - **Fonctionnalités clés** :
   - **Interrogation OpenStreetMap (Overpass API)** : Détection en temps réel des infrastructures (gares TER/RER, arrêts de bus, écoles, supermarchés, boulangeries, pharmacies).
   - **Calcul des Distances à Pied** : Mesure exacte des temps de marche (ex. gare à 5 minutes à pied).
+
+![Points d'Intérêt & Commodités](images/views/points_of_interest.png)
 
 ---
 
@@ -167,12 +189,16 @@ flowchart TD
   - **Points Rédhibitoires** : Détection des motifs récurrents d'exclusion sur les annonces rejetées.
   - **Score de Correspondance Automatisé** : Calcul d'un indice de pertinence (0-100%) sur chaque nouvelle annonce par rapport à votre profil idéal.
 
+![Profil du Bien Idéal IA](images/views/ideal_profile.png)
+
 ### 4.2. Assistant Conversationnel IA (`/chat`)
 - **Route** : `/chat`
 - **Rôle** : Interface conversationnelle propulsée par Ollama (ou LLM local) ayant accès direct aux données du catalogue.
 - **Fonctionnalités clés** :
   - **Requêtes en Langage Naturel** : Posez des questions telles que *« Quelles maisons 4 pièces avec jardin sont à moins de 350k€ ? »* ou *« Compare l'annonce 12 et 45 sur les charges et le DPE. »*
   - **Conseils de Négociation & Synthèse** : Génération de résumés de biens et de questions ciblées à poser à l'agent immobilier avant la visite.
+
+![Assistant Conversationnel IA](images/views/ai_assistant.png)
 
 ### 4.3. Recherches Prêtes (`/searches/ready`)
 - **Route** : `/searches/ready`
@@ -181,6 +207,8 @@ flowchart TD
   - **Multi-Portails** : Enregistrement d'URL de recherche pour LeBonCoin, SeLoger, Figaro Immobilier, BienIci, LogicImmo, IAD, Notaires, etc.
   - **Forcer la Recherche Immédiate** : Déclenchement à la demande du scraping d'une recherche précise ou de toutes les recherches en parallèle.
 
+![Recherches Prêtes](images/views/ready_searches.png)
+
 ### 4.4. Recherches Automatiques Planifiées (`/searches/auto`)
 - **Route** : `/searches/auto`
 - **Rôle** : Configuration et suivi du planificateur de scraping d'arrière-plan.
@@ -188,6 +216,8 @@ flowchart TD
   - **Moteur Planifié Toutes les Heures** : Exécution automatique d'arrière-plan de 6h00 à 22h30.
   - **Attribution des Proxies** : Affectation de pools de proxies résidentiels pour contourner les protections anti-bot (Cloudflare, DataDome).
   - **Historique & Journaux d'Exécution** : Suivi des annonces trouvées par cycle, codes HTTP et temps d'exécution.
+
+![Recherches Automatiques Planifiées](images/views/scheduled_searches.png)
 
 ---
 
@@ -201,6 +231,8 @@ flowchart TD
   - **Corrélation Floue d'Attributs** : Croisement des surfaces, prix, nombre de pièces et localisation.
   - **Outil de Fusion & Liaison** : Regroupement des doublons sous une fiche unique tout en conservant les liens sources et les écarts de prix constatés.
 
+![Chasse aux Duplicats](images/views/duplicate_hunt.png)
+
 ### 5.2. Réparations d'Annonces (`/listings/repair`)
 - **Route** : `/listings/repair`
 - **Rôle** : Boîte à outils de diagnostic et de nettoyage des données d'annonces.
@@ -208,6 +240,8 @@ flowchart TD
   - **Correction du Géocodage** : Détection et recalcul des coordonnées GPS manquantes via l'adresse et le code postal.
   - **Récupérateur d'Images** : Nouveau téléchargement des vignettes corrompues ou expirées.
   - **Rescraping des Annonces Anciennes** : Vérification de la disponibilité et actualisation des prix sur les annonces anciennes.
+
+![Réparations d'Annonces](images/views/listings_repair.png)
 
 ---
 
@@ -221,6 +255,8 @@ flowchart TD
   - Contrôle d'accès par rôles (Administrateur vs Utilisateur standard).
   - Consultation et révocation des clés d'API.
 
+![Gestion des Utilisateurs](images/views/user_management.png)
+
 ### 6.2. Administration & Maintenance (`/admin/maintenance`)
 - **Route** : `/admin/maintenance` *(Administrateurs uniquement)*
 - **Rôle** : Surveillance de l'état système, gestion des proxies et sauvegardes.
@@ -230,6 +266,8 @@ flowchart TD
   - **Restauration en 1 Clic** : Import d'une archive pour rétablir l'état complet du système.
   - **Nettoyeur de Cache & Logs** : Purge des caches et consultation en direct des journaux d'application.
 
+![Administration & Maintenance](images/views/admin_maintenance.png)
+
 ### 6.3. Profil Utilisateur & Sécurité (`/profile`)
 - **Route** : `/profile`
 - **Rôle** : Paramètres personnels, gestion des identifiants et jetons OAuth.
@@ -237,6 +275,8 @@ flowchart TD
   - Modification du mot de passe et préférences utilisateur.
   - **Connexion Google OAuth** : Association des jetons Google Calendar et Google Contacts.
   - **Générateur de Clé API** : Génération de Bearer Tokens pour l'extension de navigateur ou les clients MCP externes.
+
+![Profil Utilisateur & Sécurité](images/views/user_profile.png)
 
 ---
 

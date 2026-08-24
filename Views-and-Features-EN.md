@@ -62,6 +62,8 @@ flowchart TD
   - **Quick Status Filters**: One-click toggles to filter listings by status (New, Active, To Review, To Visit, Archive, Blacklisted).
   - **Price Trends & Drops**: Visual indicators highlighting recent price decreases or increases.
 
+![Dashboard View](images/views/dashboard.png)
+
 ### 1.2. Listings Table (`/listings/table`)
 - **Route**: `/listings/table`
 - **Purpose**: High-density data grid for multi-criteria searching, sorting, and batch management.
@@ -70,6 +72,8 @@ flowchart TD
   - **Customizable Columns**: Toggle visibility of columns (price/m², land tax, HOA charges, date added, evaluation score).
   - **Batch Actions**: Bulk mark as "To Visit", archive, delete, or re-scrape multiple listings simultaneously.
   - **Direct Status Toggles**: Update a property's workflow state directly from the table without opening the detail view.
+
+![Listings Table View](images/views/listings_table.png)
 
 ### 1.3. Listing Detail Dossier (`/listing/{id}`)
 - **Route**: `/listing/{id}`
@@ -84,6 +88,8 @@ flowchart TD
   - **Georisques Natural Hazards**: Direct widget showing flood, seismic, clay shrinkage, and radon risk levels for the property location.
   - **On-Site Visit Scheduling**: Schedule a property visit linked directly to the Visits Manager.
 
+![Listing Detail Dossier](images/views/listing_detail.png)
+
 ### 1.4. To Review / "À voir" (`/a-voir`)
 - **Route**: `/a-voir`
 - **Purpose**: Triage inbox displaying all newly discovered or imported properties that require initial review.
@@ -91,12 +97,16 @@ flowchart TD
   - Distills incoming feed down to unreviewed properties.
   - Quick action buttons to shortlist ("Add to Visit"), approve, or archive.
 
+![To Review View](images/views/to_review.png)
+
 ### 1.5. To Visit / "À visiter" (`/a-visiter`)
 - **Route**: `/a-visiter`
 - **Purpose**: Focused shortlist of properties marked as high potential and selected for physical on-site visits.
 - **Key Capabilities**:
   - Quick access to properties awaiting phone contact or visit scheduling.
   - Direct links to schedule dates and times.
+
+![To Visit View](images/views/to_visit.png)
 
 ---
 
@@ -111,6 +121,8 @@ flowchart TD
   - **Linked Listings History**: Automatically lists every property in your database represented by that specific agency or broker.
   - **Google Contacts Sync**: Bidirectional synchronization with your connected Google account.
 
+![Contacts Manager View](images/views/contacts.png)
+
 ### 2.2. Visits Manager (`/visites`)
 - **Route**: `/visites`
 - **Purpose**: Comprehensive visit scheduler and post-visit debriefing manager.
@@ -119,6 +131,8 @@ flowchart TD
   - **Calendar View & Agenda**: Timeline view of upcoming visits with property thumbnails, addresses, and agency phone numbers.
   - **Post-Visit Debriefs**: Dedicated forms to capture visit notes, on-site photos, negotiated price offers, and revised ratings.
   - **Google Calendar Sync**: Automatic sync with Google Calendar including address location and reminder notifications.
+
+![Visits Manager View](images/views/visits.png)
 
 ---
 
@@ -133,12 +147,16 @@ flowchart TD
   - **Zone Overlays**: Display preferred search perimeters and forbidden zones directly on the map.
   - **Custom POI Layer**: Overlay nearby train stations, schools, and custom points of interest.
 
+![Interactive Map View](images/views/interactive_map.png)
+
 ### 3.2. Zone Management (`/zones`)
 - **Route**: `/zones`
 - **Purpose**: Spatial perimeter editor to enforce geographic preferences.
 - **Key Capabilities**:
   - **Preferred Search Zones**: Draw custom polygons or radius circles for target neighborhoods.
   - **Forbidden / Blacklisted Zones**: Define exclusion perimeters (e.g. noisy avenues, flood-prone areas, unwanted sectors). Newly scraped listings falling within forbidden zones are automatically tagged or filtered out.
+
+![Zone Management View](images/views/zones.png)
 
 ### 3.3. Commute & Travel Times (`/distance-temps`)
 - **Route**: `/distance-temps`
@@ -148,12 +166,16 @@ flowchart TD
   - **Multimodal Routing**: Compute driving, cycling, and public transit durations for each property.
   - **Threshold Warnings**: Visual alerts for listings exceeding maximum acceptable commute thresholds.
 
+![Commute and Travel Times View](images/views/commute_times.png)
+
 ### 3.4. Points of Interest & Amenities (`/points-interet`)
 - **Route**: `/points-interet`
 - **Purpose**: Proximity scanner calculating distance to vital neighborhood amenities.
 - **Key Capabilities**:
   - **OpenStreetMap Overpass API**: Query real-time surrounding infrastructure (train stations, bus stops, primary/secondary schools, bakeries, pharmacies, supermarkets).
   - **Walking Distance Metrics**: Calculate exact walking distances (e.g., 5-minute walk to train station).
+
+![Points of Interest and Amenities View](images/views/points_of_interest.png)
 
 ---
 
@@ -167,12 +189,16 @@ flowchart TD
   - **Dealbreaker Identification**: Highlights recurring drawbacks from rejected listings.
   - **Automated Fit Score**: Generates a matching percentage score (0-100%) for every incoming listing against your ideal profile.
 
+![Ideal Property Profile View](images/views/ideal_profile.png)
+
 ### 4.2. AI Assistant (`/chat`)
 - **Route**: `/chat`
 - **Purpose**: Conversational AI assistant powered by Ollama (or local LLMs) with direct context of your listings database.
 - **Key Capabilities**:
   - **Natural Language Inquiries**: Ask questions like *"Which 3-bedroom houses in Lyon have a garden under €400k?"* or *"Compare listing #12 and #45 on land tax and energy efficiency."*
   - **Listing Synthesis & Negotiation Tips**: Generate property summaries and customized questions for real estate agents prior to visits.
+
+![AI Assistant Chat View](images/views/ai_assistant.png)
 
 ### 4.3. Ready Searches (`/searches/ready`)
 - **Route**: `/searches/ready`
@@ -181,6 +207,8 @@ flowchart TD
   - **Multi-Portal Support**: Store search URLs for LeBonCoin, SeLoger, Figaro Immobilier, BienIci, LogicImmo, IAD France, Notaires, etc.
   - **On-Demand "Force Search"**: Trigger immediate scraping of a single search or all ready searches in parallel.
 
+![Ready Searches View](images/views/ready_searches.png)
+
 ### 4.4. Automated Scheduled Searches (`/searches/auto`)
 - **Route**: `/searches/auto`
 - **Purpose**: Background scraping scheduler configuration and monitoring.
@@ -188,6 +216,8 @@ flowchart TD
   - **Hourly Scraping Engine**: Automated background executor running hourly cycles from 6:00 to 22:30.
   - **Proxy Allocation**: Assign residential proxy pools to bypass anti-bot challenges (Cloudflare, DataDome).
   - **Scrape History & Logs**: Monitor new listings found per cycle, HTTP response codes, and execution duration.
+
+![Scheduled Automated Searches View](images/views/scheduled_searches.png)
 
 ---
 
@@ -201,6 +231,8 @@ flowchart TD
   - **Fuzzy Attribute Matching**: Correlates identical surface area, price, room count, and neighborhood.
   - **Merge & Link Tool**: Group duplicates into a single master listing while preserving all source portal links and historical price variations.
 
+![Duplicate Hunt View](images/views/duplicate_hunt.png)
+
 ### 5.2. Listings Repair (`/listings/repair`)
 - **Route**: `/listings/repair`
 - **Purpose**: Diagnostic toolkit to audit and fix inconsistent listing data.
@@ -208,6 +240,8 @@ flowchart TD
   - **Geocoding Fixes**: Detect and fix listings missing latitude/longitude coordinates via postal code address repair.
   - **Image Validator**: Re-download broken or expired portal thumbnails.
   - **Re-Scraping Outdated Listings**: Re-trigger scraping on older listings to verify if they are still online or have changed prices.
+
+![Listings Repair Diagnostic View](images/views/listings_repair.png)
 
 ---
 
@@ -221,6 +255,8 @@ flowchart TD
   - Role-Based Access Control (Admin vs Standard User).
   - View and revoke user API keys.
 
+![User Management View](images/views/user_management.png)
+
 ### 6.2. Administration & Maintenance (`/admin/maintenance`)
 - **Route**: `/admin/maintenance` *(Admin only)*
 - **Purpose**: System health, proxy pool management, and backup operations.
@@ -230,6 +266,8 @@ flowchart TD
   - **One-Click Restore**: Upload an archive to restore database state and photos.
   - **Cache & Log Cleaner**: Flush system caches and inspect application log files.
 
+![Administration and Maintenance View](images/views/admin_maintenance.png)
+
 ### 6.3. User Profile & Security (`/profile`)
 - **Route**: `/profile`
 - **Purpose**: Personal user settings, credential management, and OAuth integrations.
@@ -237,6 +275,8 @@ flowchart TD
   - Update passwords and email settings.
   - **Google OAuth Integration**: Connect Google Calendar and Google Contacts tokens.
   - **Personal API Keys**: Generate Bearer tokens for connecting the WebExtension or external MCP clients.
+
+![User Profile and Security View](images/views/user_profile.png)
 
 ---
 
