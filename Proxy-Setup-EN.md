@@ -1,6 +1,6 @@
 # 🏠 Guide: Deploying a Home Residential Proxy (Docker + Cloudflare Tunnel)
 
-This guide explains how to deploy a secure residential proxy at home (on any local machine, home server, Raspberry Pi, NAS, etc.) and expose it encrypted through a **Cloudflare Tunnel**, bypassing strict anti-bot detection (DataDome on LeBonCoin, etc.) commonly triggered in datacenter / cloud VPS environments.
+This guide explains how to deploy a secure residential proxy at home (on any local machine, home server, Raspberry Pi, Synology NAS, etc.) and expose it encrypted through a **Cloudflare Tunnel**, bypassing strict anti-bot detection (DataDome on LeBonCoin, etc.) commonly triggered in datacenter / cloud VPS environments.
 
 ---
 
@@ -13,12 +13,12 @@ Cloudflare blocks traditional HTTPS proxy requests (`CONNECT`) on standard web t
 ```mermaid
 graph LR
     subgraph s1 ["Remote Server / VPS (Immo-Boussole)"]
-        App["Browserless / Playwright"] -->|Local HTTP Proxy| GostClient["gost-client :1080"]
+        App["Browserless / Playwright"] -->|--proxy-server=http://gost-client:1080| GostClient["gost-client :1080"]
     end
     subgraph s2 ["Cloudflare"]
-        GostClient -->|Encrypted WSS Tunnel| CF["Cloudflare Tunnel"]
+        GostClient -->|Encrypted WSS Tunnel :443| CF["Cloudflare Tunnel"]
     end
-    subgraph s3 ["Home Network (Docker Host)"]
+    subgraph s3 ["Home Network (Docker Host / NAS)"]
         CF -->|Local WebSocket| GostServer["gost-server :8080"]
         GostServer -->|Residential Scraping| LBC["LeBonCoin / Internet"]
     end
@@ -33,16 +33,42 @@ graph LR
 3. Select **Cloudflared** and name your tunnel (e.g., `immo-boussole-proxy-tunnel`).
 4. Copy your **Tunnel Token**.
 5. Under **Public Hostnames**, add a route:
-   * **Subdomain:** `proxy` (or your preferred subdomain, e.g., `proxy.your-domain.com`)
+   * **Subdomain:** `proxy` (e.g., `proxy.your-domain.com`)
    * **Domain:** your Cloudflare-managed domain
    * **Type:** `HTTP`
-   * **URL:** `gost-server:8080`
+   * **URL:** `gost-server:8080` *(or `immo-boussole-gost-server:8080` matching your container/service name in Docker Compose)*
 
 ---
 
-## 📦 Step 2: Deploy at Home (Single `docker-compose.yml`)
+## 🛡️ Step 2: Configure Cloudflare WAF Bypass Rule (Crucial)
 
-On your local machine or home server (Linux, Raspberry Pi, NAS, mini-PC, etc. running Docker), create a folder named `immo-boussole-proxy` containing this `docker-compose.yml`:
+By default, Cloudflare Security and **Bot Fight Mode** will challenge or block automated connections originating from cloud datacenters (like your VPS) or clients with generic User-Agents (such as `Go-http-client` used by GOST), resulting in `403 Forbidden` or `websocket: bad handshake`.
+
+To whitelist your VPS:
+1. Open the [Cloudflare Dashboard](https://dash.cloudflare.com/) and select your domain.
+2. In the left navigation menu, go to **Security** > **WAF** > **Custom rules**.
+3. Click **Create rule**.
+4. Configure the rule:
+   - **Rule name:** `Allow VPS Residential Proxy Access`
+   - **If incoming requests match (Expression Editor):**
+     ```text
+     (http.host eq "proxy.your-domain.com" and ip.src eq 203.0.113.10)
+     ```
+     *(Replace `proxy.your-domain.com` with your proxy subdomain and `203.0.113.10` with your VPS public IP)*
+   - **Choose action:** **Skip**
+   - Under **WAF components to skip**, select:
+     - ☑️ *All remaining custom rules*
+     - ☑️ *WAF Managed Rules*
+     - ☑️ *Bot Fight Mode / Super Bot Fight Mode*
+     - ☑️ *Browser Integrity Check*
+     - ☑️ *Rate limiting rules*
+5. Click **Deploy**.
+
+---
+
+## 📦 Step 3: Deploy at Home (Single `docker-compose.yml`)
+
+On your local machine or home server (Linux, Raspberry Pi, Synology NAS, mini-PC running Docker / Portainer / Dockhand), create a folder named `immo-boussole-proxy` containing this `docker-compose.yml`:
 
 ```yaml
 version: "3.8"
@@ -80,8 +106,8 @@ Create a `.env` file in the `immo-boussole-proxy` folder alongside `docker-compo
 TUNNEL_TOKEN=eyJhIjoi...your_cloudflare_token...
 
 # Gost Proxy Credentials
-PROXY_USER=admin
-PROXY_PASSWORD=my_secure_password
+PROXY_USER=your_proxy_user
+PROXY_PASSWORD=your_secure_password
 ```
 
 Start the project:
@@ -91,7 +117,7 @@ docker compose up -d
 
 ---
 
-## ⚙️ Step 3: Immo-Boussole Configuration (Server / VPS)
+## ⚙️ Step 4: Immo-Boussole Configuration (Server / VPS)
 
 ### 1. Configure Tunnel URL on Server
 
@@ -99,33 +125,43 @@ In Immo-Boussole's `.env` file on your server (`/opt/immo-boussole/dev/.env` or 
 
 ```bash
 # Residential proxy configuration
-PROXY_USER=admin
-PROXY_PASSWORD=my_secure_password
+PROXY_USER=your_proxy_user
+PROXY_PASSWORD=your_secure_password
 PROXY_DOMAIN=proxy.your-domain.com
 
-# WebSocket connection to your Cloudflare tunnel subdomain
-GOST_UPSTREAM_URL="wss://${PROXY_USER}:${PROXY_PASSWORD}@${PROXY_DOMAIN}"
+# Upstream GOST URL connecting over TLS port 443
+GOST_UPSTREAM_URL="wss://${PROXY_USER}:${PROXY_PASSWORD}@${PROXY_DOMAIN}:443"
 ```
 
 Restart your containers:
 ```bash
-docker compose up -d
+docker compose -f docker-compose.cloudflared.yml up -d
 ```
 
 ### 2. Configure Proxy Chain in the Immo-Boussole Web UI
 
 1. Log in to Immo-Boussole as an admin.
-2. Go to **Maintenance & Système** > **Routage & Chaînes de Proxys**.
-3. Select **LeBonCoin** (or **Default**).
+2. Go to **Maintenance & System** > **Routing & Proxy Chains**.
+3. Select **Default** (or a specific platform like **LeBonCoin**).
 4. Set up the chain:
-   * Step 1: `direct` *(always attempts server first)*
-   * Step 2: `http://gost-client:1080` *(relays to your home proxy)*
-5. Click **Enregistrer les chaînes de proxy**.
+   * Step 1: `http://gost-client:1080` *(residential proxy via home)*
+   * Step 2: `direct` *(server fallback)*
+5. Click **Save proxy chains**.
 
 ---
 
-## 🛡️ Dynamic Routing Behavior
+## ❓ FAQ & Troubleshooting
 
-* **Step 1 (Direct)**: Immo-Boussole always tries scraping directly from the server first.
-* **Step 2 (Auto Fallback)**: If a DataDome block (status 403 / captcha) is encountered, Immo-Boussole automatically falls back to your home proxy.
-* **Step 3 (Persistent Route Promotion)**: If the direct route fails 3 consecutive times, your home proxy is promoted as the new default starting route for subsequent scraper jobs.
+### Q1: Why does Cloudflare return `502 Bad Gateway` with `lookup proxy-gost-server: no such host`?
+**Cause:** In Cloudflare Zero Trust, the origin URL was set to the stack name (e.g. `http://proxy-gost-server:8080`), but Docker internal DNS only knows the service name (`gost-server`) or container name (`immo-boussole-gost-server`).  
+**Fix:** In Cloudflare Zero Trust > Tunnels > Public Hostnames, set the URL to `http://gost-server:8080` (or `http://immo-boussole-gost-server:8080`).
+
+### Q2: Why does GOST fail with `websocket: bad handshake` or HTTP `403 Forbidden`?
+**Cause:** Cloudflare Bot Fight Mode or WAF rules intercept requests sent with `User-Agent: Go-http-client/1.1` from datacenter IPs.  
+**Fix:** Create a WAF Custom Rule (*Security > WAF > Custom rules*) with action **Skip** for your proxy hostname and VPS IP (see Step 2).
+
+### Q3: How do Browserless and Playwright utilize the proxy?
+Browserless v1 connects via CDP and launches Chromium with the flag `--proxy-server=http://gost-client:1080`. All browser network activity is transparently tunneled through your home connection.
+
+### Q4: What happens if the home internet connection goes down?
+Immo-Boussole will encounter an error on Step 1 (`http://gost-client:1080`) and automatically fall back to Step 2 (`direct`).
