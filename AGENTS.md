@@ -30,3 +30,11 @@ This document centralizes all mandatory rules and best practices for any AI agen
 ## 3. Git Commit Message Format
 
 - Always provide a concise, clear Git commit message in **English** adhering to the **Conventional Commits** standard (e.g. `docs(wiki): add orchestrator deployment guide`, `docs(i18n): update French proxy documentation`).
+
+---
+
+## 4. Response Formatting & Step Progress Tracking
+
+- **Standardized Step Headers**: Every multi-step response or status update must begin with a Level 3 heading adhering to `### [[current_step]/[total_steps]] [EMOJI] [Descriptive Step Title]`.
+- **Technology & Action Emojis**: Always prefix step titles with the corresponding Unicode emoji (e.g. 🐍 Python, 🧪 Tests, 🐳 Docker, 🐙 GitHub, ⚙️ CI/CD, 🧩 WebExtension, 🌐 Frontend/Web, 🔍 Research, 📝 Docs/i18n, 🚀 Deploy/Release, 🛡️ Security, 🧭 Immo-Boussole Domain).
+- **Detailed Reference**: See [.agents/rules/step_progress_and_formatting.md](.agents/rules/step_progress_and_formatting.md).
