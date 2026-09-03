@@ -15,7 +15,7 @@ This guide explains how to deploy **Immo-Boussole** on a server using **Portaine
 The most secure method to expose your application without opening ports on your router or firewall (NAT) is to use a Cloudflare tunnel. Your server will establish an outbound connection to Cloudflare, thus hiding its public IP address.
 
 1. Log in to your Cloudflare dashboard and go to **Zero Trust** (left menu).
-2. Go to **Networks** > **Connectors** and click **Create a tunnel**.
+2. Go to **Networks** > **Tunnels & Mesh** and click **Create a tunnel**.
 3. Choose **Cloudflared** as the connector and give your tunnel a name (e.g., `immo-boussole-tunnel`).
 4. On the installation screen, choose your environment (Docker) and **copy the token** provided in the command (the string after `--token`). You will need this for the Portainer deployment.
 5. Click **Next**.
