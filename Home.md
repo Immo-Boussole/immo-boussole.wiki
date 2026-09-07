@@ -2,7 +2,7 @@
 
 This wiki centralizes all installation, configuration, operational guides, and technical architecture for the **Immo-Boussole** organization projects.
 
-> 🧭 **Immo-Boussole Repositories**: [Core Web App](https://github.com/Immo-Boussole/immo-boussole) • [WebExtension](https://github.com/Immo-Boussole/immo-boussole-extension) • [Orchestrator](https://github.com/Immo-Boussole/immo-boussole-orchestrator)
+> 🧭 **Immo-Boussole Repositories**: [Core Web App](https://github.com/Immo-Boussole/immo-boussole) • [WebExtension](https://github.com/Immo-Boussole/immo-boussole-extension) • [Orchestrator](https://github.com/Immo-Boussole/immo-boussole-orchestrator) • [Immo-Tion](https://github.com/Immo-Boussole/immo-tion)
 
 ---
 
@@ -11,7 +11,7 @@ This wiki centralizes all installation, configuration, operational guides, and t
 ### 📐 Architecture & Standards
 | Topic | Description | Link |
 |---|---|---|
-| **Architecture & Ecosystem** | High-level system design across Core App, WebExtension, and Orchestrator | [Read guide](Architecture-Overview-EN) |
+| **Architecture & Ecosystem** | High-level system design across Core App, WebExtension, Orchestrator, and Immo-Tion | [Read guide](Architecture-Overview-EN) |
 | **Documentation Standards** | Guidelines for contributors, translations, and AI agent rules | [Read guide](Documentation-Standards-EN) |
 
 ### 🧭 Immo-Boussole Core Application
@@ -23,6 +23,11 @@ This wiki centralizes all installation, configuration, operational guides, and t
 | **MCP Server** | Setting up Model Context Protocol for Claude Desktop & external LLMs | [Read guide](MCP-Setup-EN) |
 | **Backup & Restore** | Backup and restore procedures for SQLite databases and media | [Read guide](Backup-Restore-EN) |
 | **Google OAuth Integration** | Setting up Google Calendar and Google Contacts synchronization | [Read guide](Google-OAuth-Setup-EN) |
+
+### 🏠 Immo-Tion (Home Lifecycle Management)
+| Topic | Description | Link |
+|---|---|---|
+| **Deployment & Cloudflare Setup** | Deploy Immo-Tion with Docker Compose, Portainer, and Cloudflare Tunnel | [Read guide](Immo-Tion-Deployment-EN) |
 
 ### 🎛️ Fleet Orchestrator
 | Topic | Description | Link |
@@ -41,7 +46,7 @@ This wiki centralizes all installation, configuration, operational guides, and t
 ### 📐 Architecture & Standards
 | Sujet | Description | Lien |
 |---|---|---|
-| **Architecture & Écosystème** | Vue d'ensemble du système (Application Web, Extension et Orchestrateur) | [Consulter le guide](Architecture-Overview-FR) |
+| **Architecture & Écosystème** | Vue d'ensemble du système (Application Web, Extension, Orchestrateur et Immo-Tion) | [Consulter le guide](Architecture-Overview-FR) |
 | **Standards de Documentation** | Règles de rédaction, traductions et consignes pour les agents IA | [Consulter le guide](Documentation-Standards-FR) |
 
 ### 🧭 Application Principale Immo-Boussole
@@ -53,6 +58,11 @@ This wiki centralizes all installation, configuration, operational guides, and t
 | **Serveur MCP** | Configuration du Model Context Protocol pour Claude Desktop et LLMs | [Consulter le guide](MCP-Setup-FR) |
 | **Sauvegarde & Restauration** | Procédure de sauvegarde et restauration des bases de données et médias | [Consulter le guide](Backup-Restore-FR) |
 | **Intégration Google OAuth** | Configuration de Google Calendar et Google Contacts | [Consulter le guide](Google-OAuth-Setup-FR) |
+
+### 🏠 Immo-Tion (Gestion du Cycle de Vie du Logement)
+| Sujet | Description | Lien |
+|---|---|---|
+| **Déploiement & Configuration Cloudflare** | Déployer Immo-Tion avec Docker Compose, Portainer et Cloudflare Tunnel | [Consulter le guide](Immo-Tion-Deployment-FR) |
 
 ### 🎛️ Orchestrateur de Flotte
 | Sujet | Description | Lien |
